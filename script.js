@@ -89,3 +89,48 @@ document.querySelectorAll("[data-rate]").forEach((btn) => {
     audio.playbackRate = Number(btn.dataset.rate);
   };
 });
+
+let sleepTimeout = null;
+let sleepInterval = null;
+const sleepStatusEl = document.getElementById("sleep-status");
+
+function clearSleepTimer() {
+  if (sleepTimeout) {
+    clearTimeout(sleepTimeout);
+    sleepTimeout = null;
+  }
+  if (sleepInterval) {
+    clearInterval(sleepInterval);
+    sleepInterval = null;
+  }
+  if (sleepStatusEl) sleepStatusEl.textContent = "";
+}
+
+document.querySelectorAll("[data-sleep]").forEach((btn) => {
+  btn.onclick = () => {
+    const minutes = Number(btn.dataset.sleep);
+    clearSleepTimer();
+    if (minutes <= 0) return;
+
+    const endTime = Date.now() + minutes * 60 * 1000;
+
+    const updateStatus = () => {
+      const remainSec = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+      const m = Math.floor(remainSec / 60);
+      const s = String(remainSec % 60).padStart(2, "0");
+      if (sleepStatusEl) {
+        sleepStatusEl.textContent = `Sẽ tự tắt sau: ${m}:${s}`;
+      }
+    };
+
+    updateStatus();
+    sleepInterval = setInterval(updateStatus, 1000);
+    sleepTimeout = setTimeout(() => {
+      audio.pause();
+      clearSleepTimer();
+      if (sleepStatusEl) sleepStatusEl.textContent = "Đã tự động tắt.";
+    }, minutes * 60 * 1000);
+  };
+});
+
+
