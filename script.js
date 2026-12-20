@@ -1,6 +1,6 @@
 const chapters = [
-  { title: "Chương 1: Khởi đầu", src: "chuong-1.mp4" },
-  { title: "Chương 2: Tiếp diễn", src: "chuong-2.mp4" }
+  { title: "Chương 1: Khởi đầu", src: "https://pub-xxxx.r2.dev/chuong-1.mp4" },
+  { title: "Chương 2: Tiếp diễn", src: "https://pub-xxxx.r2.dev/chuong-2.mp4" }
 ];
 
 const listEl = document.getElementById("story-list");
