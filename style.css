@@ -1,0 +1,43 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #0f1115;
+  color: #f3f4f6;
+}
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.chapter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #191d24;
+  border-radius: 10px;
+}
+.player {
+  position: sticky;
+  bottom: 12px;
+  margin-top: 20px;
+  padding: 14px;
+  background: #1c222b;
+  border-radius: 12px;
+}
+audio {
+  width: 100%;
+  margin-top: 8px;
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
