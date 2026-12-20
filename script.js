@@ -1,6 +1,7 @@
 const chapters = [
   { title: "Chương 1: Khởi đầu", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-1.mp4" },
-  { title: "Chương 2: Tiếp diễn", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-2.mp4" }
+  { title: "Chương 2: Tiếp diễn", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-2.mp4" },
+  { title: "Chương 3: Tên chương mới", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/aram.mp3" }
 ];
 
 const listEl = document.getElementById("story-list");
