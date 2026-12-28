@@ -1,9 +1,6 @@
 // Giữ lại 4 chương cũ trên R2 (nếu không cần nữa thì xóa 4 dòng trong ngoặc vuông đi)
 const baseChapters = [
-  { title: "Chương 1: Khởi đầu", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-1.mp4" },
-  { title: "Chương 2: Tiếp diễn", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-2.mp4" },
-  { title: "Chương 3: Tên chương mới", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/aram.mp3" },
-  { title: "Chương 4: Tuatn", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/vaic.mp3" }
+
 ];
 
 let chapters = [...baseChapters];
@@ -85,7 +82,7 @@ audio.addEventListener("ended", () => {
 
 async function init() {
   try {
-    const res = await fetch("https://api.github.com/repos/donam205/tnaudio/contents/");
+    const res = await fetch("https://api.github.com/repos/donam205/tnaudio/contents/mp3");
     const files = await res.json();
 
     if (Array.isArray(files)) {
@@ -93,7 +90,7 @@ async function init() {
         .filter(f => f.type === "file" && f.name.toLowerCase().endsWith(".mp3"))
         .map(f => ({
           title: f.name.replace(/\.mp3$/i, ""),
-          src: encodeURIComponent(f.name)
+          src: "mp3/" + encodeURIComponent(f.name)
         }));
       chapters = [...baseChapters, ...githubMP3s];
     }
