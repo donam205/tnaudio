@@ -1,9 +1,12 @@
-const chapters = [
+// Giữ lại 4 chương cũ trên R2 (nếu không cần nữa thì xóa 4 dòng trong ngoặc vuông đi)
+const baseChapters = [
   { title: "Chương 1: Khởi đầu", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-1.mp4" },
   { title: "Chương 2: Tiếp diễn", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/chuong-2.mp4" },
   { title: "Chương 3: Tên chương mới", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/aram.mp3" },
   { title: "Chương 4: Tuatn", src: "https://pub-1437511a3f66471e9107ba8140703469.r2.dev/vaic.mp3" }
 ];
+
+let chapters = [...baseChapters];
 
 const listEl = document.getElementById("story-list");
 const audio = document.getElementById("audio");
@@ -15,6 +18,7 @@ function saveKey(index) {
 }
 
 function loadChapter(index, autoPlay = true) {
+  if (!chapters[index]) return;
   currentIndex = index;
   const ch = chapters[index];
   audio.src = ch.src;
@@ -57,17 +61,20 @@ function nextChapter() {
   if (currentIndex < chapters.length - 1) loadChapter(currentIndex + 1, true);
 }
 
-chapters.forEach((ch, idx) => {
-  const row = document.createElement("div");
-  row.className = "chapter";
-  row.innerHTML = `<span>${ch.title}</span><button>Phát</button>`;
-  row.querySelector("button").onclick = () => loadChapter(idx, true);
-  listEl.appendChild(row);
-});
+function renderList() {
+  listEl.innerHTML = "";
+  chapters.forEach((ch, idx) => {
+    const row = document.createElement("div");
+    row.className = "chapter";
+    row.innerHTML = `<span>${ch.title}</span><button>Phát</button>`;
+    row.querySelector("button").onclick = () => loadChapter(idx, true);
+    listEl.appendChild(row);
+  });
+}
 
 audio.addEventListener("timeupdate", () => {
-  if (!audio.paused && audio.currentTime > 0) {
-    localStorage.setItem(saveKey(currentIndex), String(Math.floor(audio.currentTime)));
+  if (audio.currentTime > 0) {
+    localStorage.setItem(saveKey(currentIndex), audio.currentTime);
   }
 });
 
@@ -76,62 +83,26 @@ audio.addEventListener("ended", () => {
   nextChapter();
 });
 
-document.getElementById("prev-btn").onclick = prevChapter;
-document.getElementById("next-btn").onclick = nextChapter;
-document.getElementById("back-15").onclick = () => {
-  audio.currentTime = Math.max(0, audio.currentTime - 15);
-};
-document.getElementById("fwd-15").onclick = () => {
-  audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15);
-};
+async function init() {
+  try {
+    const res = await fetch("https://api.github.com/repos/donam205/tnaudio/contents/");
+    const files = await res.json();
 
-document.querySelectorAll("[data-rate]").forEach((btn) => {
-  btn.onclick = () => {
-    audio.playbackRate = Number(btn.dataset.rate);
-  };
-});
-
-let sleepTimeout = null;
-let sleepInterval = null;
-const sleepStatusEl = document.getElementById("sleep-status");
-
-function clearSleepTimer() {
-  if (sleepTimeout) {
-    clearTimeout(sleepTimeout);
-    sleepTimeout = null;
+    if (Array.isArray(files)) {
+      const githubMP3s = files
+        .filter(f => f.type === "file" && f.name.toLowerCase().endsWith(".mp3"))
+        .map(f => ({
+          title: f.name.replace(/\.mp3$/i, ""),
+          src: encodeURIComponent(f.name)
+        }));
+      chapters = [...baseChapters, ...githubMP3s];
+    }
+  } catch (e) {
+    console.error("Không tải được danh sách MP3 từ GitHub:", e);
   }
-  if (sleepInterval) {
-    clearInterval(sleepInterval);
-    sleepInterval = null;
-  }
-  if (sleepStatusEl) sleepStatusEl.textContent = "";
+
+  renderList();
+  if (chapters.length > 0) loadChapter(0, false);
 }
 
-document.querySelectorAll("[data-sleep]").forEach((btn) => {
-  btn.onclick = () => {
-    const minutes = Number(btn.dataset.sleep);
-    clearSleepTimer();
-    if (minutes <= 0) return;
-
-    const endTime = Date.now() + minutes * 60 * 1000;
-
-    const updateStatus = () => {
-      const remainSec = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
-      const m = Math.floor(remainSec / 60);
-      const s = String(remainSec % 60).padStart(2, "0");
-      if (sleepStatusEl) {
-        sleepStatusEl.textContent = `Sẽ tự tắt sau: ${m}:${s}`;
-      }
-    };
-
-    updateStatus();
-    sleepInterval = setInterval(updateStatus, 1000);
-    sleepTimeout = setTimeout(() => {
-      audio.pause();
-      clearSleepTimer();
-      if (sleepStatusEl) sleepStatusEl.textContent = "Đã tự động tắt.";
-    }, minutes * 60 * 1000);
-  };
-});
-
-
+init();
